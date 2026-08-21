@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트 가계부 & 예산 알리미</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 950px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        h1, h2, h3 { color: #2c3e50; text-align: center; }
+        h3 { margin-top: 30px; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        
+        /* 탭 네비게이션 */
+        .tab-nav { display: flex; gap: 8px; border-bottom: 2px solid #ddd; margin-bottom: 20px; overflow-x: auto; }
+        .tab-btn { padding: 12px 18px; border: none; background: none; font-size: 15px; font-weight: bold; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+        .tab-btn:hover { color: #2c3e50; }
+        .tab-btn.active { color: #2980b9; border-bottom: 3px solid #2980b9; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* 폼 & 레이아웃 */
+        .section-box { margin-bottom: 20px; background: #fdfdfd; padding: 20px; border: 1px solid #eee; border-radius: 10px; }
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .input-group { display: flex; flex-direction: column; margin-bottom: 10px; }
+        label { margin-bottom: 6px; font-weight: bold; font-size: 14px; color: #555; }
+        input, select, button { padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; }
+        
+        /* 라디오 버튼 */
+        .radio-group { display: flex; gap: 15px; align-items: center; padding: 10px 0; grid-column: span 2; justify-content: center; background: #eef2f3; border-radius: 8px; }
+        .radio-group label { cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 16px; margin: 0; }
+        
+        /* 검색창 바 */
+        .search-bar { display: grid; grid-template-columns: 1fr 1fr 2fr auto; gap: 10px; background: #eef2f3; padding: 15px; border-radius: 8px; margin-bottom: 15px; align-items: center; }
+
+        /* 버튼 */
+        .btn-primary { background-color: #3498db; color: white; border: none; cursor: pointer; font-weight: bold; width: 100%; transition: 0.2s; }
+        .btn-primary:hover { background-color: #2980b9; }
+        .btn-success { background-color: #27ae60; color: white; border: none; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; font-size: 16px; }
+        .btn-success:hover { background-color: #219150; }
+        .btn-secondary { background-color: #7f8c8d; color: white; border: none; cursor: pointer; font-weight: bold; height: 100%; }
+        .btn-secondary:hover { background-color: #636e72; }
+        .full-width { grid-column: span 2; }
+
+        /* 경고 메시지 */
+        #alert-box { padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; text-align: center; display: none; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .alert-safe { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-warning { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .alert-danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; animation: blink 1s infinite alternate; }
+
+        @keyframes blink { from { opacity: 1; } to { opacity: 0.8; } }
+
+        /* 통계 및 차트 */
+        .chart-container { position: relative; height: 320px; width: 100%; display: flex; justify-content: center; margin: 15px 0; }
+        .budget-status-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 15px; font-size: 14px; }
+        
+        .budget-item { background: #f8f9fa; padding: 12px; border-radius: 8px; border-left: 4px solid #3498db; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .budget-item.income { border-left-color: #27ae60; background: #eafaf1; }
+        .budget-item.warning { border-left-color: #f1c40f; }
+        .budget-item.danger { border-left-color: #e74c3c; background: #fdf3f2; }
+
+        /* 합계 배지 */
+        .summary-badge { background: #2c3e50; color: white; padding: 10px 15px; border-radius: 6px; font-size: 14px; font-weight: bold; text-align: right; margin-bottom: 10px; }
+
+        /* 테이블 */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid #eee; }
+        th { background-color: #2c3e50; color: white; font-weight: 500; }
+        tr:hover { background-color: #f9f9f9; }
+        .type-income { color: #2980b9; font-weight: bold; }
+        .type-expense { color: #c0392b; font-weight: bold; }
+        .type-save { color: #27ae60; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 스마트 가계부 & 자산 알리미</h1>
+
+    <!-- 메인 탭 네비게이션 -->
+    <nav class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('dashboard')">대시보드 & 등록</button>
+        <button class="tab-btn" onclick="switchTab('all')">전체 내역</button>
+        <button class="tab-btn" onclick="switchTab('수입')">수입 내역</button>
+        <button class="tab-btn" onclick="switchTab('지출')">지출 내역</button>
+        <button class="tab-btn" onclick="switchTab('저축·투자')">저축·투자 내역</button>
+    </nav>
+
+    <!-- [탭 1] 대시보드 및 입력 -->
+    <div id="tab-dashboard" class="tab-content active">
+        <!-- 1. 수입/지출 예산 설정 영역 -->
+        <div class="grid-layout" style="margin-bottom: 15px;">
+            <details class="section-box" style="margin-bottom: 0; border-top: 3px solid #2980b9;">
+                <summary style="font-weight: bold; font-size: 16px; cursor: pointer; color: #2980b9;">💵 수입 목표 설정 (클릭)</summary>
+                <div id="income-settings" style="margin-top: 15px; display: grid; gap: 10px;"></div>
+            </details>
+            
+            <details class="section-box" style="margin-bottom: 0; border-top: 3px solid #c0392b;">
+                <summary style="font-weight: bold; font-size: 16px; cursor: pointer; color: #c0392b;">⚙️ 지출 예산 설정 (클릭)</summary>
+                <div id="budget-settings" style="margin-top: 15px; display: grid; gap: 10px;"></div>
+            </details>
+        </div>
+        <button class="btn-primary" onclick="saveSettings()" style="margin-bottom: 25px;">목표 및 예산 일괄 적용</button>
+
+        <!-- 2. 경고 및 알림창 -->
+        <div id="alert-box"></div>
+
+        <!-- 3. 내역 입력 폼 -->
+        <div class="section-box grid-layout">
+            <div class="radio-group">
+                <label><input type="radio" name="transType" value="수입" onchange="updateCategorySelect()"> 수입</label>
+                <label><input type="radio" name="transType" value="지출" checked onchange="updateCategorySelect()"> 지출</label>
+                <label><input type="radio" name="transType" value="저축·투자" onchange="updateCategorySelect()"> 저축·투자</label>
+            </div>
+
+            <div class="input-group">
+                <label>날짜</label>
+                <input type="date" id="date" required>
+            </div>
+            <div class="input-group">
+                <label>카테고리 (대분류 - 소분류)</label>
+                <select id="category"></select>
+            </div>
+            <div class="input-group">
+                <label>금액 (원)</label>
+                <input type="text" id="amount" placeholder="예: 15,000" required inputmode="numeric" oninput="formatNumber(this)">
+            </div>
+            <div class="input-group">
+                <label>메모</label>
+                <input type="text" id="memo" placeholder="내용 입력 (선택사항)">
+            </div>
+            <div class="full-width">
+                <button class="btn-success" onclick="addTransaction()">내역 등록하기</button>
+            </div>
+        </div>
+
+        <!-- 4. 통계 및 원형 차트 -->
+        <div class="section-box">
+            <h2>🍩 지출 비율 및 자산 현황</h2>
+            <div class="chart-container">
+                <canvas id="expenseChart"></canvas>
+            </div>
+            <div id="budget-status-container"></div>
+        </div>
+    </div>
+
+    <!-- [탭 2] 내역 조회 및 검색 뷰 -->
+    <div id="tab-history" class="tab-content">
+        <h2 id="history-view-title">📝 전체 내역 조회</h2>
+
+        <!-- 검색 바 -->
+        <div class="search-bar">
+            <div>
+                <label style="font-size: 12px;">시작일</label>
+                <input type="date" id="search-start-date" onchange="renderFilteredHistory()">
+            </div>
+            <div>
+                <label style="font-size: 12px;">종료일</label>
+                <input type="date" id="search-end-date" onchange="renderFilteredHistory()">
+            </div>
+            <div>
+                <label style="font-size: 12px;">키워드 검색</label>
+                <input type="text" id="search-keyword" placeholder="카테고리명 또는 메모 검색" oninput="renderFilteredHistory()">
+            </div>
+            <div style="align-self: flex-end;">
+                <button class="btn-secondary" onclick="resetSearchFilters()">초기화</button>
+            </div>
+        </div>
+
+        <div class="summary-badge" id="history-summary">총 0건 | 합계: 0원</div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>날짜</th>
+                    <th>구분</th>
+                    <th>항목 (대분류-소분류)</th>
+                    <th>금액</th>
+                    <th>메모</th>
+                </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const categoryTree = {
+        "수입": { "근로소득": ["월급", "각종수당"], "금융소득": ["주식"] },
+        "지출": {
+            "주거": ["월세", "관리비", "공과금"], "통신": ["휴대폰", "인터넷"],
+            "교통": ["대중교통"], "식비": ["장보기", "배달/외식", "간식"],
+            "생활": ["생필품", "의류"], "교육": ["학원", "도서"],
+            "구독": ["OTT", "음악", "소프트웨어"], "취미·여가": ["게임", "운동", "영화", "공연"],
+            "모임": ["친구", "데이트"], "경조사": ["결혼", "장례"],
+            "여행비": ["여행비"], "기타": ["기타지출"]
+        },
+        "저축·투자": { "저축·투자": ["적금", "예금", "주식"] }
+    };
+
+    let incomeBudgets = { "근로소득": 3000000, "금융소득": 500000 };
+    let expenseBudgets = {
+        "주거": 400000, "통신": 80000, "교통": 100000, "식비": 500000, 
+        "생활": 200000, "교육": 150000, "구독": 30000, "취미·여가": 150000, 
+        "모임": 150000, "경조사": 100000, "여행비": 100000, "기타": 100000
+    };
+    
+    let transactions = [];
+    let incomeTotals = { "근로소득": 0, "금융소득": 0 };
+    let expenseTotals = {}; 
+    let currentFilterType = 'all'; // 'all', '수입', '지출', '저축·투자'
+    
+    Object.keys(expenseBudgets).forEach(key => expenseTotals[key] = 0);
+    let myChart = null;
+
+    document.getElementById('date').valueAsDate = new Date();
+
+    function formatNumber(input) {
+        let value = input.value.replace(/[^0-9]/g, '');
+        input.value = value ? parseInt(value, 10).toLocaleString() : '';
+    }
+
+    function init() {
+        renderSettings();
+        updateCategorySelect();
+        updateChartAndStatus();
+    }
+
+    // 탭 전환 기능
+    function switchTab(type) {
+        currentFilterType = type;
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        const dashTab = document.getElementById('tab-dashboard');
+        const histTab = document.getElementById('tab-history');
+
+        if (type === 'dashboard') {
+            buttons[0].classList.add('active');
+            dashTab.classList.add('active');
+            histTab.classList.remove('active');
+        } else {
+            const indexMap = { 'all': 1, '수입': 2, '지출': 3, '저축·투자': 4 };
+            buttons[indexMap[type]].classList.add('active');
+            dashTab.classList.remove('active');
+            histTab.classList.add('active');
+            
+            const titleMap = {
+                'all': '📝 전체 내역 조회',
+                '수입': '💵 수입 내역 조회',
+                '지출': '💸 지출 내역 조회',
+                '저축·투자': '🌱 저축·투자 내역 조회'
+            };
+            document.getElementById('history-view-title').innerText = titleMap[type];
+            renderFilteredHistory();
+        }
+    }
+
+    // 검색 필터 초기화
+    function resetSearchFilters() {
+        document.getElementById('search-start-date').value = '';
+        document.getElementById('search-end-date').value = '';
+        document.getElementById('search-keyword').value = '';
+        renderFilteredHistory();
+    }
+
+    // 필터링 및 검색 결과 테이블 렌더링
+    function renderFilteredHistory() {
+        const startDate = document.getElementById('search-start-date').value;
+        const endDate = document.getElementById('search-end-date').value;
+        const keyword = document.getElementById('search-keyword').value.trim().toLowerCase();
+
+        let filtered = transactions.filter(t => {
+            // 탭 필터
+            if (currentFilterType !== 'all' && t.type !== currentFilterType) return false;
+            // 날짜 필터
+            if (startDate && t.date < startDate) return false;
+            if (endDate && t.date > endDate) return false;
+            // 키워드 필터
+            if (keyword) {
+                const searchTarget = `${t.mainCat} ${t.subCat} ${t.memo} ${t.amount}`.toLowerCase();
+                if (!searchTarget.includes(keyword)) return false;
+            }
+            return true;
+        });
+
+        // 최신순 정렬
+        filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        const tbody = document.getElementById('history-table-body');
+        tbody.innerHTML = '';
+        let totalAmount = 0;
+
+        filtered.forEach(t => {
+            let typeClass = t.type === '수입' ? 'type-income' : (t.type === '지출' ? 'type-expense' : 'type-save');
+            let sign = t.type === '지출' ? '-' : '+';
+            totalAmount += t.amount;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${t.date}</td>
+                    <td class="${typeClass}">${t.type}</td>
+                    <td>${t.mainCat} - ${t.subCat}</td>
+                    <td class="${typeClass}">${sign} ${t.amount.toLocaleString()}원</td>
+                    <td>${t.memo}</td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('history-summary').innerText = `총 ${filtered.length}건 | 합계: ${totalAmount.toLocaleString()}원`;
+    }
+
+    function renderSettings() {
+        const incContainer = document.getElementById('income-settings');
+        const expContainer = document.getElementById('budget-settings');
+        
+        incContainer.innerHTML = '';
+        for (const mainCat in incomeBudgets) {
+            incContainer.innerHTML += `
+                <div class="input-group">
+                    <label>${mainCat} 목표 (원)</label>
+                    <input type="text" id="inc-budget-${mainCat}" value="${incomeBudgets[mainCat].toLocaleString()}" inputmode="numeric" oninput="formatNumber(this)">
+                </div>
+            `;
+        }
+        
+        expContainer.innerHTML = '';
+        for (const mainCat in expenseBudgets) {
+            expContainer.innerHTML += `
+                <div class="input-group">
+                    <label>${mainCat} 예산 (원)</label>
+                    <input type="text" id="exp-budget-${mainCat}" value="${expenseBudgets[mainCat].toLocaleString()}" inputmode="numeric" oninput="formatNumber(this)">
+                </div>
+            `;
+        }
+    }
+
+    function saveSettings() {
+        for (const mainCat in incomeBudgets) {
+            const rawVal = document.getElementById(`inc-budget-${mainCat}`).value.replace(/,/g, '');
+            incomeBudgets[mainCat] = parseInt(rawVal, 10) || 0;
+        }
+        for (const mainCat in expenseBudgets) {
+            const rawVal = document.getElementById(`exp-budget-${mainCat}`).value.replace(/,/g, '');
+            expenseBudgets[mainCat] = parseInt(rawVal, 10) || 0;
+        }
+        alert("✅ 수입 목표 및 지출 예산이 정상적으로 업데이트되었습니다.");
+        updateChartAndStatus();
+    }
+
+    function updateCategorySelect() {
+        const type = document.querySelector('input[name="transType"]:checked').value;
+        const select = document.getElementById('category');
+        select.innerHTML = '';
+
+        const tree = categoryTree[type];
+        for (const mainCat in tree) {
+            const optgroup = document.createElement('optgroup');
+            optgroup.label = mainCat;
+            tree[mainCat].forEach(subCat => {
+                const option = document.createElement('option');
+                option.value = `${mainCat}|${subCat}`;
+                option.text = subCat;
+                optgroup.appendChild(option);
+            });
+            select.appendChild(optgroup);
+        }
+    }
+
+    function addTransaction() {
+        const type = document.querySelector('input[name="transType"]:checked').value;
+        const date = document.getElementById('date').value;
+        const categoryRaw = document.getElementById('category').value;
+        
+        const amountString = document.getElementById('amount').value;
+        const amount = parseInt(amountString.replace(/,/g, ''), 10);
+        const memo = document.getElementById('memo').value || "-";
+
+        if(!date || !amount || isNaN(amount)) {
+            alert("날짜와 금액을 올바르게 입력해주세요.");
+            return;
+        }
+
+        const [mainCat, subCat] = categoryRaw.split('|');
+        transactions.push({ type, date, mainCat, subCat, amount, memo });
+
+        const alertBox = document.getElementById('alert-box');
+        if (type === '지출') {
+            expenseTotals[mainCat] += amount;
+            checkExpenseWarning(mainCat, alertBox);
+        } else if (type === '수입') {
+            incomeTotals[mainCat] += amount;
+            checkIncomeGoal(mainCat, alertBox);
+        } else {
+            alertBox.style.display = 'none';
+        }
+
+        updateChartAndStatus();
+        
+        document.getElementById('amount').value = '';
+        document.getElementById('memo').value = '';
+        alert("✅ 내역이 등록되었습니다.");
+    }
+
+    function checkExpenseWarning(mainCat, alertBox) {
+        const limit = expenseBudgets[mainCat];
+        const spent = expenseTotals[mainCat];
+        const ratio = limit > 0 ? (spent / limit) * 100 : 0;
+        const balance = limit - spent;
+        
+        alertBox.style.display = 'block';
+        alertBox.className = ''; 
+
+        if (ratio > 100) {
+            alertBox.innerHTML = `🚨 [예산 초과] <b>${mainCat}</b> 예산을 <b>${Math.abs(balance).toLocaleString()}원</b> 초과했습니다!`;
+            alertBox.classList.add('alert-danger');
+        } else if (ratio >= 80) {
+            alertBox.innerHTML = `⚠️ [위험] <b>${mainCat}</b> 예산의 80% 이상을 소진했습니다. 남은 금액: ${balance.toLocaleString()}원`;
+            alertBox.classList.add('alert-warning');
+        } else {
+            alertBox.innerHTML = `✅ <b>${mainCat}</b> 지출이 기록되었습니다. 남은 예산: ${balance.toLocaleString()}원`;
+            alertBox.classList.add('alert-safe');
+        }
+    }
+
+    function checkIncomeGoal(mainCat, alertBox) {
+        const goal = incomeBudgets[mainCat];
+        const earned = incomeTotals[mainCat];
+        
+        if (earned >= goal && goal > 0) {
+            alertBox.style.display = 'block';
+            alertBox.className = 'alert-safe';
+            alertBox.innerHTML = `🎉 [목표 달성] 축하합니다! <b>${mainCat}</b> 수입 목표(${goal.toLocaleString()}원)를 달성했습니다!`;
+        } else {
+            alertBox.style.display = 'none';
+        }
+    }
+
+    function updateChartAndStatus() {
+        const statusContainer = document.getElementById('budget-status-container');
+        statusContainer.innerHTML = `
+            <h3>💰 수입 목표 달성 현황</h3>
+            <div class="budget-status-list" id="income-status-list"></div>
+            <h3>💸 지출 예산 소진 현황</h3>
+            <div class="budget-status-list" id="expense-status-list"></div>
+        `;
+        
+        const incList = document.getElementById('income-status-list');
+        const expList = document.getElementById('expense-status-list');
+
+        for (const mainCat in incomeBudgets) {
+            const earned = incomeTotals[mainCat];
+            const goal = incomeBudgets[mainCat];
+            const ratio = goal > 0 ? (earned / goal) * 100 : (earned > 0 ? 100 : 0);
+            
+            incList.innerHTML += `
+                <div class="budget-item income">
+                    <b>${mainCat}</b><br>
+                    <span style="font-size:12px; color:#666;">${earned.toLocaleString()} / ${goal.toLocaleString()}원</span><br>
+                    <strong style="color: #27ae60;">${ratio.toFixed(1)}% 달성</strong>
+                </div>
+            `;
+        }
+
+        const labels = [];
+        const data = [];
+        const bgColors = [
+            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', 
+            '#FF9F40', '#E7E9ED', '#8D6E63', '#26A69A', '#D4E157', '#FFA726', '#AB47BC'
+        ];
+
+        for (const mainCat in expenseBudgets) {
+            const spent = expenseTotals[mainCat];
+            const limit = expenseBudgets[mainCat];
+            const ratio = limit > 0 ? (spent / limit) * 100 : 0;
+            
+            if (spent > 0) {
+                labels.push(mainCat);
+                data.push(spent);
+            }
+
+            let statusClass = 'budget-item';
+            if (ratio >= 100) statusClass += ' danger';
+            else if (ratio >= 80) statusClass += ' warning';
+
+            expList.innerHTML += `
+                <div class="${statusClass}">
+                    <b>${mainCat}</b><br>
+                    <span style="font-size:12px; color:#666;">${spent.toLocaleString()} / ${limit.toLocaleString()}원</span><br>
+                    <strong>${ratio.toFixed(1)}% 사용</strong>
+                </div>
+            `;
+        }
+
+        const ctx = document.getElementById('expenseChart').getContext('2d');
+        if (myChart) myChart.destroy();
+
+        if (data.length === 0) {
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: ['지출 없음'], datasets: [{ data: [1], backgroundColor: ['#eee'] }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            return;
+        }
+
+        myChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: { labels: labels, datasets: [{ data: data, backgroundColor: bgColors.slice(0, data.length), borderWidth: 2, borderColor: '#ffffff' }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: function(c) { return (c.label ? c.label + ': ' : '') + c.parsed.toLocaleString() + '원'; } } } } }
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실시간 예산 경고 알리미</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1, h2 { color: #2c3e50; text-align: center; }
+        
+        /* 입력 폼 스타일 */
+        .input-section { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; background: #eef2f3; padding: 15px; border-radius: 8px; }
+        .input-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 5px; font-weight: bold; }
+        input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        button { grid-column: span 2; background-color: #27ae60; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #219150; }
+
+        /* 경고 메시지 스타일 */
+        #alert-box { padding: 15px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; text-align: center; display: none; }
+        .alert-safe { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-warning { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .alert-danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* 통계 및 분석 스타일 */
+        .stats-section { margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+        .stat-item { margin-bottom: 10px; }
+        .progress-bar { background-color: #e0e0e0; border-radius: 5px; overflow: hidden; height: 20px; width: 100%; margin-top: 5px; }
+        .progress-fill { height: 100%; transition: width 0.3s; }
+        
+        .analysis-box { margin-top: 15px; padding: 15px; background-color: #e8f4fd; border-left: 5px solid #3498db; }
+
+        /* 지출 내역 테이블 */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #2c3e50; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💸 실시간 예산 경고 알리미</h1>
+
+    <!-- 1. 경고 시스템 영역 -->
+    <div id="alert-box"></div>
+
+    <!-- 2. 상세 내역 입력 폼 -->
+    <div class="input-section">
+        <div class="input-group">
+            <label for="date">날짜</label>
+            <input type="date" id="date" required>
+        </div>
+        <div class="input-group">
+            <label for="category">카테고리</label>
+            <select id="category">
+                <option value="식비">식비 (예산: 50만원)</option>
+                <option value="교통비">교통비 (예산: 15만원)</option>
+                <option value="통신비">통신비 (예산: 8만원)</option>
+                <option value="취미활동">취미활동 (예산: 20만원)</option>
+                <option value="기타">기타 (예산: 10만원)</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="amount">금액 (원)</label>
+            <input type="number" id="amount" placeholder="예: 15000" required>
+        </div>
+        <div class="input-group">
+            <label for="memo">메모</label>
+            <input type="text" id="memo" placeholder="지출 내용 입력" required>
+        </div>
+        <button onclick="addExpense()">지출 등록하기</button>
+    </div>
+
+    <!-- 3. 통계 및 최대 소비 항목 분석 -->
+    <div class="stats-section">
+        <h2>📊 카테고리별 예산 현황</h2>
+        <div id="stats-container"></div>
+        
+        <div class="analysis-box" id="analysis-box" style="display: none;">
+            <strong>💡 소비 패턴 분석:</strong> <span id="analysis-text"></span>
+        </div>
+    </div>
+
+    <!-- 4. 지출 내역 테이블 -->
+    <h2>📝 지출 상세 내역</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>날짜</th>
+                <th>카테고리</th>
+                <th>금액</th>
+                <th>메모</th>
+            </tr>
+        </thead>
+        <tbody id="history-body">
+            <!-- 지출 내역이 여기에 추가됩니다 -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // 1. 초기 데이터 설정
+    const budgets = {
+        "식비": 500000,
+        "교통비": 150000,
+        "통신비": 80000,
+        "취미활동": 200000,
+        "기타": 100000
+    };
+    
+    let expenses = [];
+    let expenseTotals = { "식비": 0, "교통비": 0, "통신비": 0, "취미활동": 0, "기타": 0 };
+
+    // 오늘 날짜를 기본값으로 설정
+    document.getElementById('date').valueAsDate = new Date();
+
+    // 2. 지출 추가 및 핵심 로직
+    function addExpense() {
+        const date = document.getElementById('date').value;
+        const category = document.getElementById('category').value;
+        const amount = parseInt(document.getElementById('amount').value);
+        const memo = document.getElementById('memo').value;
+
+        if(!date || !amount || !memo) {
+            alert("모든 항목을 입력해주세요!");
+            return;
+        }
+
+        // 데이터 저장
+        expenses.push({ date, category, amount, memo });
+        expenseTotals[category] += amount;
+
+        // UI 업데이트
+        updateHistory(date, category, amount, memo);
+        checkBudgetWarning(category);
+        updateStatistics();
+        
+        // 입력창 초기화
+        document.getElementById('amount').value = '';
+        document.getElementById('memo').value = '';
+    }
+
+    // 3. 실시간 예산 초과 경고 시스템
+    function checkBudgetWarning(category) {
+        const limit = budgets[category];
+        const spent = expenseTotals[category];
+        const ratio = (spent / limit) * 100;
+        const balance = limit - spent;
+        
+        const alertBox = document.getElementById('alert-box');
+        alertBox.style.display = 'block';
+        alertBox.className = ''; // 기존 클래스 초기화
+
+        if (ratio > 100) {
+            alertBox.innerHTML = `🚨 [위험] ${category} 예산을 ${Math.abs(balance).toLocaleString()}원 초과했습니다! 소비를 즉각 중단하세요!`;
+            alertBox.classList.add('alert-danger');
+        } else if (ratio >= 80) {
+            alertBox.innerHTML = `⚠️ [경고] ${category} 예산의 80%를 소진했습니다. 남은 금액: ${balance.toLocaleString()}원`;
+            alertBox.classList.add('alert-warning');
+        } else {
+            alertBox.innerHTML = `✅ [안전] ${category} 지출이 등록되었습니다. 남은 예산: ${balance.toLocaleString()}원 (사용률: ${ratio.toFixed(1)}%)`;
+            alertBox.classList.add('alert-safe');
+        }
+    }
+
+    // 4. 통계 및 최대 소비 항목 자동 분석
+    function updateStatistics() {
+        const container = document.getElementById('stats-container');
+        container.innerHTML = '';
+        
+        let maxCategory = '';
+        let maxSpent = -1;
+
+        for (const [category, limit] of Object.entries(budgets)) {
+            const spent = expenseTotals[category];
+            const ratio = Math.min((spent / limit) * 100, 100);
+            
+            // 최대 소비 항목 찾기
+            if (spent > maxSpent) {
+                maxSpent = spent;
+                maxCategory = category;
+            }
+
+            // 게이지 바 색상 결정
+            let barColor = '#3498db'; // 기본 파란색
+            if (ratio >= 100) barColor = '#e74c3c'; // 빨간색
+            else if (ratio >= 80) barColor = '#f1c40f'; // 노란색
+
+            container.innerHTML += `
+                <div class="stat-item">
+                    <div><strong>${category}</strong>: ${spent.toLocaleString()}원 / ${limit.toLocaleString()}원 (${ratio.toFixed(1)}%)</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${ratio}%; background-color: ${barColor};"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 분석 결과 출력
+        if (maxSpent > 0) {
+            document.getElementById('analysis-box').style.display = 'block';
+            let advice = `현재 가장 지출이 큰 항목은 <strong>'${maxCategory}'</strong>(${maxSpent.toLocaleString()}원)입니다.`;
+            if (expenseTotals[maxCategory] >= budgets[maxCategory]) {
+                advice += `<br><span style="color:red;">👉 다음 달에는 '${maxCategory}' 예산을 늘리거나, 이번 달 해당 항목의 소비를 원천 차단해야 합니다.</span>`;
+            }
+            document.getElementById('analysis-text').innerHTML = advice;
+        }
+    }
+
+    // 5. 테이블 내역 업데이트
+    function updateHistory(date, category, amount, memo) {
+        const tbody = document.getElementById('history-body');
+        const row = `<tr>
+            <td>${date}</td>
+            <td>${category}</td>
+            <td>${amount.toLocaleString()}원</td>
+            <td>${memo}</td>
+        </tr>`;
+        tbody.innerHTML = row + tbody.innerHTML; // 최신 내역이 위로 오게 추가
+    }
+
+    // 초기 통계 렌더링
+    updateStatistics();
+</script>
+
+</body>
+</html>
