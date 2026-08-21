@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wise Wallet - 개인 가계부</title>
+<style>
+:root{
+  --bg:#f6f8fb; --card:#fff; --text:#172033; --muted:#7b8496;
+  --line:#e8ebf1; --primary:#5b67f1; --primary2:#eef0ff;
+  --green:#1fa774; --greenbg:#eaf8f2; --red:#e85b63; --redbg:#fff0f1;
+  --yellow:#e6a51f; --yellowbg:#fff7df; --blue:#4c8bf5;
+  --shadow:0 8px 24px rgba(30,42,70,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans KR",system-ui,sans-serif}
+button{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#fff;border-right:1px solid var(--line);padding:26px 18px;position:sticky;top:0;height:100vh}
+.logo{font-size:22px;font-weight:800;margin:0 0 34px 10px}
+.logo span{color:var(--primary)}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{border:0;background:transparent;text-align:left;padding:13px 14px;border-radius:11px;color:#697286;cursor:pointer}
+.nav button:hover,.nav button.active{background:var(--primary2);color:var(--primary);font-weight:700}
+.main{flex:1;max-width:1400px;margin:auto;padding:30px 38px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.title h1{margin:0;font-size:26px}
+.title p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.month{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);padding:9px 13px;border-radius:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.summary .label{color:var(--muted);font-size:13px}
+.summary .value{font-size:28px;font-weight:800;margin:10px 0 7px}
+.summary .sub{font-size:12px;color:var(--muted)}
+.green{color:var(--green)} .red{color:var(--red)} .blue{color:var(--blue)}
+.section{margin-top:18px}
+.two{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+.card h2{font-size:17px;margin:0 0 18px}
+.income-row,.budget-row,.recent-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.income-left{display:flex;gap:10px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--primary)}
+.barwrap{height:8px;background:#edf0f5;border-radius:10px;overflow:hidden;margin-top:5px}
+.bar{height:100%;border-radius:10px;background:var(--primary)}
+.budget-row{gap:12px}
+.budget-main{flex:1}
+.budget-name{font-size:13px;margin-bottom:4px}
+.budget-meta{font-size:11px;color:var(--muted)}
+.budget-bar{height:8px;background:#edf0f5;border-radius:10px;overflow:hidden}
+.budget-fill{height:100%;background:var(--green);border-radius:10px}
+.budget-fill.warn{background:var(--red)}
+.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:var(--greenbg);color:var(--green);white-space:nowrap}
+.pill.warn{background:var(--redbg);color:var(--red)}
+.analysis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.analysis-box{padding:15px;border-radius:12px;background:#f8f9fc}
+.analysis-box strong{display:block;font-size:21px;margin-top:5px}
+.analysis-box small{color:var(--muted)}
+.chart{display:flex;align-items:end;gap:16px;height:170px;padding:10px 5px 0}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:end}
+.colbar{width:38px;border-radius:8px 8px 3px 3px;background:var(--primary)}
+.col span{font-size:11px;color:var(--muted)}
+.donut-wrap{display:flex;align-items:center;gap:25px}
+.donut{width:145px;height:145px;border-radius:50%;background:conic-gradient(var(--primary) 0 42%, #79a9f8 42% 62%, #8fd3b4 62% 77%, #ffd06a 77% 89%, #d7dce6 89% 100%);position:relative}
+.donut:after{content:"";position:absolute;inset:35px;background:#fff;border-radius:50%}
+.legend div{display:flex;gap:8px;align-items:center;margin:9px 0;font-size:12px}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--primary)}
+.alert{background:var(--yellowbg);border:1px solid #f5df9b;border-radius:12px;padding:15px;margin-bottom:10px}
+.alert strong{display:block;margin-bottom:4px}
+.alert p{margin:0;font-size:13px;color:#765b1b}
+.recent-row{border-bottom:1px solid var(--line)}
+.recent-row:last-child{border:0}
+.recent-title{display:flex;align-items:center;gap:10px}
+.icon{width:34px;height:34px;border-radius:10px;background:#f1f3f8;display:grid;place-items:center}
+.recent-title small{display:block;color:var(--muted);margin-top:3px}
+.add{position:fixed;right:32px;bottom:28px;background:var(--primary);color:#fff;border:0;border-radius:50px;padding:14px 20px;box-shadow:0 10px 24px rgba(91,103,241,.28);cursor:pointer;font-weight:700}
+.page{display:none}.page.active{display:block}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.form-actions{margin-top:18px;display:flex;gap:8px}
+.primary{background:var(--primary);color:#fff;border:0;padding:12px 18px;border-radius:10px;cursor:pointer}
+.secondary{background:#fff;border:1px solid var(--line);padding:12px 18px;border-radius:10px;cursor:pointer}
+@media(max-width:900px){
+  .sidebar{width:75px;padding:20px 10px}.logo{font-size:0;text-align:center}.logo span{font-size:22px}
+  .nav button{font-size:0;text-align:center}.nav button::first-letter{font-size:20px}
+  .main{padding:22px 18px}.two,.grid3{grid-template-columns:1fr}.analysis{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><span>W</span> Wise Wallet</div>
+  <nav class="nav">
+    <button class="active" data-page="home">⌂ &nbsp; 홈</button>
+    <button data-page="calendar">▣ &nbsp; 캘린더</button>
+    <button data-page="transactions">＋ &nbsp; 내역 등록</button>
+    <button data-page="budget">◷ &nbsp; 예산</button>
+    <button data-page="category">☷ &nbsp; 카테고리</button>
+    <button data-page="goals">◎ &nbsp; 목표</button>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="page active" id="home">
+    <div class="topbar">
+      <div class="title"><h1>안녕하세요 👋</h1><p>2026년 8월의 재정 상태를 한눈에 확인하세요.</p></div>
+      <div class="month">2026년 8월 ▾</div>
+    </div>
+
+    <div class="grid3">
+      <div class="card summary"><div class="label">이번 달 총 수입</div><div class="value green">3,250,000원</div><div class="sub">지난달보다 12% 증가</div></div>
+      <div class="card summary"><div class="label">이번 달 총 지출</div><div class="value red">1,850,000원</div><div class="sub">예산 대비 86% 사용</div></div>
+      <div class="card summary"><div class="label">현재 잔액</div><div class="value blue">1,400,000원</div><div class="sub">저축·투자 800,000원 제외 전 기준</div></div>
+    </div>
+
+    <div class="section two">
+      <div class="card">
+        <h2>💰 수입 구성</h2>
+        <div class="income-row"><div class="income-left"><span class="dot"></span>월급</div><strong>2,500,000원</strong></div>
+        <div class="barwrap"><div class="bar" style="width:77%"></div></div>
+        <div class="income-row"><div class="income-left"><span class="dot"></span>상여금</div><strong>500,000원</strong></div>
+        <div class="barwrap"><div class="bar" style="width:15%"></div></div>
+        <div class="income-row"><div class="income-left"><span class="dot"></span>부업</div><strong>200,000원</strong></div>
+        <div class="barwrap"><div class="bar" style="width:6%"></div></div>
+        <div class="income-row"><div class="income-left"><span class="dot"></span>배당·이자</div><strong>50,000원</strong></div>
+        <div class="barwrap"><div class="bar" style="width:2%"></div></div>
+      </div>
+
+      <div class="card">
+        <h2>⚠️ 예산 현황</h2>
+        <div class="budget-row"><div class="budget-main"><div class="budget-name">🍚 식비</div><div class="budget-meta">280,000 / 350,000원</div><div class="budget-bar"><div class="budget-fill" style="width:80%"></div></div></div><span class="pill">80%</span></div>
+        <div class="budget-row"><div class="budget-main"><div class="budget-name">🚇 교통</div><div class="budget-meta">110,000 / 200,000원</div><div class="budget-bar"><div class="budget-fill" style="width:55%"></div></div></div><span class="pill">55%</span></div>
+        <div class="budget-row"><div class="budget-main"><div class="budget-name">🎮 취미·여가</div><div class="budget-meta">300,000 / 250,000원</div><div class="budget-bar"><div class="budget-fill warn" style="width:100%"></div></div></div><span class="pill warn">120%</span></div>
+        <div class="budget-row"><div class="budget-main"><div class="budget-name">📺 구독</div><div class="budget-meta">45,000 / 50,000원</div><div class="budget-bar"><div class="budget-fill" style="width:90%"></div></div></div><span class="pill">90%</span></div>
+      </div>
+    </div>
+
+    <div class="section card">
+      <h2>💸 이번 달 지출 성격</h2>
+      <div class="analysis">
+        <div class="analysis-box"><small>🔒 필수지출</small><strong>850,000원</strong><small>주거 · 통신 · 교통 · 식비</small></div>
+        <div class="analysis-box"><small>🔄 선택지출</small><strong>650,000원</strong><small>취미 · 모임 · 문화 · 구독</small></div>
+        <div class="analysis-box"><small>🎁 비정기지출</small><strong>150,000원</strong><small>경조사 · 선물 · 여행</small></div>
+      </div>
+    </div>
+
+    <div class="section two">
+      <div class="card">
+        <h2>📊 카테고리별 지출</h2>
+        <div class="donut-wrap">
+          <div class="donut"></div>
+          <div class="legend">
+            <div><i></i> 식비 42%</div><div><i style="background:#79a9f8"></i> 취미·여가 20%</div>
+            <div><i style="background:#8fd3b4"></i> 주거 15%</div><div><i style="background:#ffd06a"></i> 교통 12%</div>
+            <div><i style="background:#d7dce6"></i> 기타 11%</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>💡 소비 진단</h2>
+        <div class="alert"><strong>⚠️ 취미·여가 예산 초과</strong><p>현재 300,000원으로 예산보다 50,000원을 더 사용했습니다.</p></div>
+        <div class="alert"><strong>📈 외식비 증가</strong><p>지난달보다 외식비가 18% 증가했습니다.</p></div>
+        <div class="alert" style="background:var(--greenbg);border-color:#bdebd8"><strong>👍 교통비 절약</strong><p>지난달보다 교통비가 12% 감소했습니다.</p></div>
+      </div>
+    </div>
+
+    <div class="section card">
+      <h2>📈 최근 6개월 지출 추이</h2>
+      <div class="chart">
+        <div class="col"><div class="colbar" style="height:48%"></div><span>3월</span></div>
+        <div class="col"><div class="colbar" style="height:62%"></div><span>4월</span></div>
+        <div class="col"><div class="colbar" style="height:55%"></div><span>5월</span></div>
+        <div class="col"><div class="colbar" style="height:72%"></div><span>6월</span></div>
+        <div class="col"><div class="colbar" style="height:66%"></div><span>7월</span></div>
+        <div class="col"><div class="colbar" style="height:84%"></div><span>8월</span></div>
+      </div>
+    </div>
+
+    <div class="section two">
+      <div class="card">
+        <h2>🧾 최근 거래내역</h2>
+        <div class="recent-row"><div class="recent-title"><div class="icon">🍚</div><div><strong>점심 식사</strong><small>식비 · 외식 · 오늘</small></div></div><strong class="red">-12,000원</strong></div>
+        <div class="recent-row"><div class="recent-title"><div class="icon">☕</div><div><strong>아이스 아메리카노</strong><small>식비 · 카페 · 오늘</small></div></div><strong class="red">-4,800원</strong></div>
+        <div class="recent-row"><div class="recent-title"><div class="icon">🚇</div><div><strong>지하철</strong><small>교통 · 대중교통 · 오늘</small></div></div><strong class="red">-1,550원</strong></div>
+      </div>
+      <div class="card">
+        <h2>🎯 이번 달 목표</h2>
+        <div class="income-row"><div><strong>비상금</strong><div class="sub">1,500,000 / 3,000,000원</div></div><strong>50%</strong></div>
+        <div class="barwrap"><div class="bar" style="width:50%"></div></div>
+        <div class="income-row"><div><strong>여행</strong><div class="sub">1,200,000 / 1,500,000원</div></div><strong>80%</strong></div>
+        <div class="barwrap"><div class="bar" style="width:80%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="calendar">
+    <div class="topbar"><div class="title"><h1>📅 캘린더</h1><p>날짜별 수입과 지출을 확인합니다.</p></div></div>
+    <div class="card"><h2>2026년 8월</h2><p style="color:var(--muted)">홈페이지 1차 시안에서는 달력 영역을 유지하고, 이후 실제 거래 데이터와 연결할 수 있도록 구성했습니다.</p></div>
+  </div>
+
+  <div class="page" id="transactions">
+    <div class="topbar"><div class="title"><h1>＋ 내역 등록</h1><p>수입·지출을 세부적으로 기록하세요.</p></div></div>
+    <div class="card">
+      <div class="form-grid">
+        <div><label>구분</label><select><option>지출</option><option>수입</option><option>저축·투자</option></select></div>
+        <div><label>날짜</label><input type="date" value="2026-08-21"></div>
+        <div><label>대분류</label><select><option>식비</option><option>주거</option><option>교통</option><option>통신</option><option>교육</option><option>구독</option><option>취미·여가</option><option>모임</option><option>경조사</option><option>여행</option></select></div>
+        <div><label>세부항목</label><input placeholder="예: 외식, 카페, 친구 모임"></div>
+        <div><label>금액</label><input type="number" placeholder="금액 입력"></div>
+        <div><label>지출 성격</label><select><option>필수</option><option>선택</option><option>비정기</option><option>해당 없음</option></select></div>
+        <div style="grid-column:1/-1"><label>메모</label><input placeholder="내용을 입력하세요"></div>
+      </div>
+      <div class="form-actions"><button class="primary" onclick="alert('시연용 화면입니다. 실제 저장 기능은 백엔드 연결 후 활성화됩니다.')">내역 저장</button><button class="secondary">초기화</button></div>
+    </div>
+  </div>
+
+  <div class="page" id="budget">
+    <div class="topbar"><div class="title"><h1>◷ 예산 관리</h1><p>카테고리별 예산과 실제 지출을 비교합니다.</p></div></div>
+    <div class="card"><h2>8월 예산 현황</h2><p>식비 · 교통 · 주거 · 취미·여가 · 구독 등 세부 카테고리별 예산을 설정할 수 있도록 확장 예정입니다.</p></div>
+  </div>
+
+  <div class="page" id="category">
+    <div class="topbar"><div class="title"><h1>☷ 카테고리 관리</h1><p>수입과 지출을 대분류·세부항목으로 관리합니다.</p></div></div>
+    <div class="two">
+      <div class="card"><h2>💰 수입</h2><p>근로소득 → 월급 · 상여금 · 수당</p><p>부수입 → 부업 · 중고거래</p><p>금융소득 → 배당 · 이자</p><p>기타수입 → 환급 · 기타</p></div>
+      <div class="card"><h2>💸 지출</h2><p>필수 → 주거 · 통신 · 교통 · 식비</p><p>선택 → 취미 · 모임 · 문화 · 구독</p><p>비정기 → 경조사 · 여행 · 선물</p></div>
+    </div>
+  </div>
+
+  <div class="page" id="goals">
+    <div class="topbar"><div class="title"><h1>◎ 목표</h1><p>저축·투자와 연결해 원하는 목표를 관리합니다.</p></div></div>
+    <div class="grid3">
+      <div class="card"><h2>🛟 비상금</h2><div class="value">1,500,000 / 3,000,000원</div><div class="barwrap"><div class="bar" style="width:50%"></div></div></div>
+      <div class="card"><h2>✈️ 여행</h2><div class="value">1,200,000 / 1,500,000원</div><div class="barwrap"><div class="bar" style="width:80%"></div></div></div>
+      <div class="card"><h2>💻 노트북</h2><div class="value">600,000 / 1,800,000원</div><div class="barwrap"><div class="bar" style="width:33%"></div></div></div>
+    </div>
+  </div>
+</main>
+<button class="add" onclick="document.querySelector('[data-page=transactions]').click()">＋ 내역 추가</button>
+</div>
+
+<script>
+document.querySelectorAll('.nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.page).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
