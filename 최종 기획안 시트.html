@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wise Wallet 통합 기획 시트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+
+<style>
+  :root{
+    --paper:#eceef3;
+    --sheet:#ffffff;
+    --sheet-2:#f6f7fa;
+    --ink:#141a24;
+    --ink-2:#3e4a5b;
+    --ink-3:#6d7889;
+    --rule:#d5dae3;
+    --rule-soft:#e8ebf1;
+    --accent:#1f3d6e;
+    --accent-2:#3d67a8;
+    --accent-soft:#e7edf8;
+    --safe:#2b6f4e;   --safe-bg:#e4f0e9;
+    --warn:#8f6410;   --warn-bg:#f6eed9;
+    --danger:#a3382f; --danger-bg:#f7e4e2;
+    --neu:#5a6577;    --neu-bg:#e9ecf1;
+
+    --doc-a:#1f3d6e;
+    --doc-b:#7a4b8f;
+    --doc-c:#1c6b6b;
+    --tag-ink:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#0b0f15;
+      --sheet:#151b24;
+      --sheet-2:#1b222c;
+      --ink:#e5e9f0;
+      --ink-2:#adb7c6;
+      --ink-3:#7d889a;
+      --rule:#2b333f;
+      --rule-soft:#222932;
+      --accent:#8bafe8;
+      --accent-2:#a9c4f2;
+      --accent-soft:#1a2433;
+      --safe:#6dc194;   --safe-bg:#152a20;
+      --warn:#dcae56;   --warn-bg:#2c2412;
+      --danger:#e5837a; --danger-bg:#2e1a19;
+      --neu:#98a3b3;    --neu-bg:#1f262f;
+
+      --doc-a:#8bafe8;
+      --doc-b:#c496db;
+      --doc-c:#5fbdbd;
+      --tag-ink:#0b0f15;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0b0f15;
+    --sheet:#151b24;
+    --sheet-2:#1b222c;
+    --ink:#e5e9f0;
+    --ink-2:#adb7c6;
+    --ink-3:#7d889a;
+    --rule:#2b333f;
+    --rule-soft:#222932;
+    --accent:#8bafe8;
+    --accent-2:#a9c4f2;
+    --accent-soft:#1a2433;
+    --safe:#6dc194;   --safe-bg:#152a20;
+    --warn:#dcae56;   --warn-bg:#2c2412;
+    --danger:#e5837a; --danger-bg:#2e1a19;
+    --neu:#98a3b3;    --neu-bg:#1f262f;
+
+    --doc-a:#8bafe8;
+    --doc-b:#c496db;
+    --doc-c:#5fbdbd;
+    --tag-ink:#0b0f15;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    font-weight:400;
+    line-height:1.55;
+    margin:0;
+    padding:28px 20px 56px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .sheet{
+    max-width:1200px;
+    margin:0 auto;
+    background:var(--sheet);
+    border:1px solid var(--rule);
+    box-shadow:0 1px 2px rgba(20,26,36,.06), 0 12px 32px rgba(20,26,36,.07);
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:24px;
+    align-items:end;
+    padding:30px 34px 22px;
+    border-bottom:2px solid var(--ink);
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+  }
+  .masthead h1{
+    font-size:34px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    line-height:1.15;
+    margin:10px 0 6px;
+    text-wrap:balance;
+  }
+  .masthead .sub{
+    font-size:14px;
+    color:var(--ink-2);
+    max-width:62ch;
+    margin:0;
+  }
+  .stamp{
+    text-align:right;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    line-height:1.9;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+  .stamp b{ color:var(--ink); font-weight:600; }
+
+  /* ---------- source-doc key ---------- */
+  .srcbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0;
+    border-bottom:1px solid var(--rule);
+    background:var(--sheet-2);
+  }
+  .srcbar > div{
+    flex:1 1 220px;
+    padding:12px 34px 12px 16px;
+    border-right:1px solid var(--rule-soft);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:12.5px;
+    color:var(--ink-2);
+  }
+  .srcbar > div:last-child{ border-right:0; }
+
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:20px; height:20px;
+    flex:0 0 20px;
+    border-radius:3px;
+    font-size:11px;
+    font-weight:600;
+    color:var(--tag-ink);
+    letter-spacing:0;
+  }
+  .tag.a{ background:var(--doc-a); }
+  .tag.b{ background:var(--doc-b); }
+  .tag.c{ background:var(--doc-c); }
+  .srcbar .pg{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    color:var(--ink-3);
+    margin-left:auto;
+  }
+
+  /* ---------- team ---------- */
+  .team{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--rule);
+    border-bottom:1px solid var(--rule);
+  }
+  .team > div{ background:var(--sheet); padding:13px 16px 14px; }
+  .team .role{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10px; font-weight:600; letter-spacing:.13em; text-transform:uppercase;
+    color:var(--ink-3);
+    display:flex; align-items:center; gap:7px;
+    margin-bottom:6px;
+  }
+  .team .role em{
+    font-style:normal;
+    font-family:"IBM Plex Mono",monospace;
+    color:var(--accent-2);
+  }
+  .team .name{
+    font-size:16px; font-weight:600; letter-spacing:-.01em;
+    display:flex; align-items:baseline; gap:7px;
+  }
+  .team .lead{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:9.5px; font-weight:600; letter-spacing:.08em;
+    color:var(--tag-ink); background:var(--accent);
+    padding:2px 6px; border-radius:2px;
+  }
+  .team .task{ font-size:12px; color:var(--ink-2); margin:5px 0 0; line-height:1.5; }
+  .team .owns{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px; color:var(--ink-3); margin-top:7px;
+    display:block;
+  }
+
+  /* ---------- sections ---------- */
+  section{ padding:26px 34px 30px; border-bottom:1px solid var(--rule); }
+  section:last-of-type{ border-bottom:0; }
+
+  .shead{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:18px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--ink);
+  }
+  .shead h2{
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    margin:0;
+  }
+  .shead .note{
+    font-size:12.5px;
+    color:var(--ink-3);
+    margin-left:auto;
+    text-align:right;
+  }
+
+  /* ---------- definition strip ---------- */
+  .defs{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--rule-soft); border:1px solid var(--rule-soft); }
+  .defs > div{ background:var(--sheet); padding:14px 16px; }
+  .defs dt{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px; font-weight:600; letter-spacing:.12em;
+    color:var(--accent-2); text-transform:uppercase; margin-bottom:6px;
+  }
+  .defs strong{ display:block; font-size:14px; font-weight:600; margin-bottom:5px; }
+  .defs p{ margin:0; font-size:12.5px; color:var(--ink-2); line-height:1.5; }
+
+  /* ---------- three-doc columns ---------- */
+  .cols{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .col > .colhead{
+    display:flex; align-items:center; gap:9px;
+    padding-bottom:9px; margin-bottom:12px;
+    border-bottom:2px solid currentColor;
+  }
+  .col.a > .colhead{ color:var(--doc-a); }
+  .col.b > .colhead{ color:var(--doc-b); }
+  .col.c > .colhead{ color:var(--doc-c); }
+  .colhead h3{ margin:0; font-size:14.5px; font-weight:600; color:var(--ink); }
+  .colhead .pg{ margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--ink-3); }
+
+  .col dl{ margin:0; display:flex; flex-direction:column; gap:11px; }
+  .col dt{ font-size:12.5px; font-weight:600; color:var(--ink); }
+  .col dd{ margin:2px 0 0; font-size:12px; color:var(--ink-2); line-height:1.5; }
+
+  /* ---------- formula cards ---------- */
+  .rules{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .rules > *, .cols > *, .grid3 > *, .defs > *{ min-width:0; }
+  .rule-card{
+    border:1px solid var(--rule);
+    border-left:3px solid var(--accent);
+    background:var(--sheet-2);
+    padding:13px 15px;
+  }
+  .rule-card h4{ margin:0 0 8px; font-size:13px; font-weight:600; }
+  .rule-card code{
+    display:block;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;
+    font-variant-numeric:tabular-nums;
+    color:var(--accent-2);
+    background:var(--sheet);
+    border:1px solid var(--rule-soft);
+    padding:8px 10px;
+    margin-bottom:8px;
+    overflow-x:auto;
+    white-space:pre;
+  }
+  .rule-card p{ margin:0; font-size:12px; color:var(--ink-2); line-height:1.5; }
+
+  /* threshold chips */
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .chip{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px; font-weight:500;
+    padding:3px 9px; border-radius:2px;
+    font-variant-numeric:tabular-nums;
+  }
+  .chip.safe{ background:var(--safe-bg); color:var(--safe); }
+  .chip.warn{ background:var(--warn-bg); color:var(--warn); }
+  .chip.danger{ background:var(--danger-bg); color:var(--danger); }
+  .chip.neu{ background:var(--neu-bg); color:var(--neu); }
+
+  /* ---------- sequence lists ---------- */
+  .seqwrap{ display:grid; grid-template-columns:1.35fr 1fr; gap:26px; min-width:0; }
+  .seqwrap.even{ grid-template-columns:1fr 1fr; }
+  .seqwrap > *{ min-width:0; }
+  ol.seq{ margin:0; padding:0; list-style:none; counter-reset:s; }
+  ol.seq li{
+    counter-increment:s;
+    display:grid;
+    grid-template-columns:26px 1fr;
+    gap:11px;
+    padding:7px 0;
+    border-bottom:1px solid var(--rule-soft);
+    align-items:baseline;
+  }
+  ol.seq li:last-child{ border-bottom:0; }
+  ol.seq li::before{
+    content:counter(s,decimal-leading-zero);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px; font-weight:600;
+    color:var(--ink-3);
+    font-variant-numeric:tabular-nums;
+    grid-column:1;
+    grid-row:1 / span 2;
+  }
+  ol.seq b{ grid-column:2; grid-row:1; font-size:12.5px; font-weight:600; }
+  ol.seq span{ grid-column:2; grid-row:2; font-size:12px; color:var(--ink-2); line-height:1.45; }
+  .subhead{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px; font-weight:600; letter-spacing:.13em; text-transform:uppercase;
+    color:var(--ink-3); margin:0 0 10px;
+  }
+
+  /* ---------- tables ---------- */
+  .tablewrap{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--rule-soft); vertical-align:top; }
+  thead th{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-3);
+    border-bottom:1px solid var(--ink);
+    white-space:nowrap;
+  }
+  tbody tr:last-child td{ border-bottom:0; }
+  td.mono, th.mono{ font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+  td.who{ white-space:nowrap; }
+
+  .pill{
+    display:inline-block;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px; font-weight:600;
+    padding:2px 8px; border-radius:2px; white-space:nowrap;
+  }
+  .pill.ok{ background:var(--safe-bg); color:var(--safe); }
+  .pill.part{ background:var(--warn-bg); color:var(--warn); }
+  .pill.miss{ background:var(--danger-bg); color:var(--danger); }
+  .pill.plus{ background:var(--accent-soft); color:var(--accent-2); }
+
+  .prio{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px; font-weight:600; color:var(--ink);
+  }
+
+  /* ---------- decisions ---------- */
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  ul.bare{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; }
+  ul.bare li{ font-size:12.5px; color:var(--ink-2); padding-left:15px; position:relative; line-height:1.5; }
+  ul.bare li::before{ content:"—"; position:absolute; left:0; color:var(--ink-3); }
+  ul.bare li b{ color:var(--ink); font-weight:600; }
+
+  .flowline{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px; color:var(--ink-2);
+    background:var(--sheet-2); border:1px solid var(--rule-soft);
+    padding:10px 12px; margin-top:12px; line-height:1.9;
+  }
+
+  footer{
+    padding:16px 34px 22px;
+    border-top:2px solid var(--ink);
+    display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px; letter-spacing:.06em; color:var(--ink-3);
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:960px){
+    .defs, .team{ grid-template-columns:repeat(2,1fr); }
+    .cols, .grid3{ grid-template-columns:1fr; gap:26px; }
+    .rules{ grid-template-columns:1fr; }
+    .seqwrap, .seqwrap.even{ grid-template-columns:1fr; }
+  }
+  @media (max-width:620px){
+    body{ padding:12px 8px 32px; }
+    .defs, .team{ grid-template-columns:1fr; }
+    .masthead{ grid-template-columns:1fr; align-items:start; padding:22px 18px 18px; }
+    .stamp{ text-align:left; }
+    section{ padding:20px 18px 22px; }
+    footer{ padding:14px 18px 18px; }
+    .masthead h1{ font-size:26px; }
+  }
+
+  @media print{
+    body{ background:#fff; padding:0; }
+    .sheet{ box-shadow:none; border:0; max-width:none; }
+    section{ break-inside:avoid; }
+  }
+</style>
+
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Wise Wallet · Integrated Planning Sheet</div>
+      <h1>개인 가계부 및 예산 경고 알리미</h1>
+      <p class="sub">총정리 기획안·코드 구상 설계서·개발 과정 문서 3종(총 28페이지)을 한 장으로 압축하고, 문서 사양과 실제 구현 HTML의 차이를 대조했습니다.</p>
+    </div>
+    <div class="stamp">
+      VERSION <b>v1.0.4</b><br>
+      DATE <b>2026.08</b><br>
+      SOURCE <b>PDF 3종 · HTML 1종</b><br>
+      TEAM <b>4인 · 조장 우지원</b><br>
+      STATUS <b>TEAM REVIEW</b>
+    </div>
+  </header>
+
+  <div class="srcbar">
+    <div><span class="tag a">기</span> 총정리 기획안 <span class="pg">9p</span></div>
+    <div><span class="tag b">설</span> 코드 구상·설계서 <span class="pg">10p</span></div>
+    <div><span class="tag c">과</span> 개발 과정 문서 <span class="pg">9p</span></div>
+    <div><span class="tag" style="background:var(--ink-3)">웹</span> 기능 전용 HTML <span class="pg">구현본</span></div>
+  </div>
+
+  <div class="team">
+    <div>
+      <div class="role"><em>01</em> 기획 및 발표</div>
+      <div class="name">우지원 <span class="lead">조장</span></div>
+      <p class="task">요구사항 정리, 총정리 기획안 작성, 팀 리뷰 진행과 최종 발표.</p>
+      <span class="owns">▸ 기획안 · 발표 자료 · 산출물 인계</span>
+    </div>
+    <div>
+      <div class="role"><em>02</em> 홈페이지 개발</div>
+      <div class="name">김민범</div>
+      <p class="task">기능 전용 웹페이지 구현 — 입력 폼, 집계, 차트, 예산 경고 화면.</p>
+      <span class="owns">▸ HTML/JS 구현 · 코드 설계서</span>
+    </div>
+    <div>
+      <div class="role"><em>03</em> 아이디어 생성</div>
+      <div class="name">변재원</div>
+      <p class="task">문제 정의와 차별점 도출, 사용자 시나리오와 카테고리 체계 설계.</p>
+      <span class="owns">▸ 사용자 4유형 · 기능 아이디어</span>
+    </div>
+    <div>
+      <div class="role"><em>04</em> 프로그램 완성</div>
+      <div class="name">윤명수</div>
+      <p class="task">경계값·반복 실행 테스트, 디버깅 보완, 빌드 검수와 배포 마무리.</p>
+      <span class="owns">▸ QA 매트릭스 · 개발 과정 문서</span>
+    </div>
+  </div>
+
+  <!-- 1. 프로젝트 정의 -->
+  <section>
+    <div class="shead">
+      <span class="tag a">기</span>
+      <h2>프로젝트 정의와 1차 범위</h2>
+      <span class="note">기록 도구가 아니라 <b>행동 피드백 도구</b>를 만든다는 것이 최상위 합의 사항</span>
+    </div>
+    <div class="defs">
+      <div>
+        <dt>Why · 문제</dt>
+        <strong>흩어진 거래 데이터</strong>
+        <p>실제 잔액과 소비 비중을 파악하기 어렵고, 예산 초과를 뒤늦게 인지합니다.</p>
+      </div>
+      <div>
+        <dt>Goal · 목표</dt>
+        <strong>즉시 비교 · 즉시 피드백</strong>
+        <p>수입·지출·저축을 구조화하고 예산 임계치와 비교해 행동 가능한 메시지를 제공합니다.</p>
+      </div>
+      <div>
+        <dt>Value · 차별점</dt>
+        <strong>개인별 예산 재배분</strong>
+        <p>고정 금액을 강요하지 않고 월수입·고정비·저축 목표·비상금을 반영합니다.</p>
+      </div>
+      <div>
+        <dt>Scope · 1차 범위</dt>
+        <strong>웹은 기능만, 설명은 PDF</strong>
+        <p>거래 입력, 원형 그래프, 예산 경고, 반복 지출, 지갑 프로필, 전체 원장.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 3개 문서 요약 -->
+  <section>
+    <div class="shead">
+      <h2>문서 3종 핵심 요약</h2>
+      <span class="note">무엇을 왜 · 어떻게 구현 · 어떤 순서로 — 세 문서가 답하는 질문이 각각 다릅니다</span>
+    </div>
+    <div class="cols">
+
+      <div class="col a">
+        <div class="colhead"><span class="tag a">기</span><h3>총정리 기획안</h3><span class="pg">무엇을 왜</span></div>
+        <dl>
+          <dt>대상 사용자 4유형</dt>
+          <dd>월급 생활자 · 구독이 많은 사용자 · 예산 관리 초보 · 목표 중심 사용자.</dd>
+
+          <dt>핵심 기능 6종</dt>
+          <dd>거래 입력·분류, 자산 흐름 요약, 원형 지출 그래프, 예산 경고, 반복 일정, 맞춤 예산.</dd>
+
+          <dt>카테고리 체계</dt>
+          <dd>대분류 = 예산·통계 기준 / 소분류 = 실제 사용처. 수입 3종, 지출 12종, 저축·투자 5종.</dd>
+
+          <dt>완료 기준의 정의</dt>
+          <dd>“버튼이 있다”가 아니라 <b>입력 후 관련 화면이 모두 같은 숫자로 갱신되는 것</b>.</dd>
+
+          <dt>운영 원칙</dt>
+          <dd>대분류를 자주 바꾸면 월별 비교가 깨지므로 소분류를 먼저 추가합니다.</dd>
+        </dl>
+      </div>
+
+      <div class="col b">
+        <div class="colhead"><span class="tag b">설</span><h3>코드 구상·설계서</h3><span class="pg">어떻게 구현</span></div>
+        <dl>
+          <dt>단일 진실 공급원</dt>
+          <dd>원장(transactions)과 설정만 원천 상태. 합계·비율·차트는 전부 <b>파생 계산</b>이며 따로 저장하지 않습니다.</dd>
+
+          <dt>자료구조 선택</dt>
+          <dd>시계열 원장은 배열, 즉시 조회가 필요한 예산은 객체 Map(평균 O(1)).</dd>
+
+          <dt>집계 비용</dt>
+          <dd><code style="font-family:'IBM Plex Mono',monospace;font-size:11.5px">getTotals()</code>가 원장을 1회 순회 — O(n). 요약·차트·타일·표가 같은 반환값 사용.</dd>
+
+          <dt>안전한 렌더</dt>
+          <dd>사용자 메모는 <b>innerHTML 대신 textContent</b>. 차트는 destroy 후 재생성. 상태 메시지는 aria-live 영역에 출력.</dd>
+
+          <dt>디버깅 순서</dt>
+          <dd>입력 → 원장 → 집계 → 예산 → 반복 → 차트 → 표 → 빌드 순으로 원인을 좁힙니다.</dd>
+        </dl>
+      </div>
+
+      <div class="col c">
+        <div class="colhead"><span class="tag c">과</span><h3>개발 과정 문서</h3><span class="pg">어떤 순서로</span></div>
+        <dl>
+          <dt>착수 시 확정 사항</dt>
+          <dd>산출물 4종, 범위 경계(웹=기능/PDF=설명), 기술 선택, 완료 정의.</dd>
+
+          <dt>4단계 로드맵</dt>
+          <dd>구조·입력 → 집계·시각화 → 경고·자동화 → 검증·배포. 각 단계는 다음 단계가 쓸 결과물을 남기고 종료.</dd>
+
+          <dt>Exit Criteria</dt>
+          <dd>충족되지 않으면 다음 단계로 넘기지 않는 것이 재작업을 줄입니다.</dd>
+
+          <dt>배포 파이프라인</dt>
+          <dd>소스 확정 → 자동 검사 → commit → 사이트 버전 생성 → 접근 범위 확인 → 인계 → 회고.</dd>
+
+          <dt>완료의 정의</dt>
+          <dd>코드 작성 시점이 아니라 <b>검증된 웹과 문서가 전달된 시점</b>.</dd>
+        </dl>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3. 계산 규칙 -->
+  <section>
+    <div class="shead">
+      <span class="tag a">기</span><span class="tag b">설</span>
+      <h2>핵심 계산 · 경고 규칙</h2>
+      <span class="note">기획안 06장과 설계서 04–07장이 공유하는 확정 수식</span>
+    </div>
+    <div class="rules">
+      <div class="rule-card">
+        <h4>현재 잔액</h4>
+        <code>balance = 수입합계 − 지출합계 − 저축·투자합계</code>
+        <p>저축·투자는 자산이지만 <b>이번 달 사용 가능 잔액에서는 제외</b>합니다. 이 정의는 팀 합의가 필요한 항목입니다.</p>
+      </div>
+      <div class="rule-card">
+        <h4>예산 상태 판정</h4>
+        <code>ratio = spent / limit   → 100% 먼저, 80% 나중에 검사</code>
+        <p>순서를 뒤집으면 초과가 주의로 잘못 표시됩니다. 한도가 0이거나 미정의면 나눗셈 없이 별도 상태로 반환합니다.</p>
+        <div class="chips">
+          <span class="chip safe">0–79 % 안전</span>
+          <span class="chip warn">80–99 % 주의</span>
+          <span class="chip danger">100 % 이상 초과</span>
+          <span class="chip neu">한도 0 미설정</span>
+        </div>
+      </div>
+      <div class="rule-card">
+        <h4>반복 지출 중복 방지</h4>
+        <code>recurringId = yearMonth + "-" + template.id
+예) "2026-08-rent"</code>
+        <p>이미 있는 항목은 건너뛰고 누락분만 추가합니다. 임시 ID는 <code style="display:inline;padding:1px 4px;border:0;background:none;margin:0">Date.now() + index</code>로 충돌을 피합니다.</p>
+      </div>
+      <div class="rule-card">
+        <h4>지갑 프로필 맞춤 재분배</h4>
+        <code>flexible = max(0, 월수입 − 고정비 − 저축목표 − 비상금)</code>
+        <p>보호 자금을 먼저 제외하고 남은 금액을 생활 카테고리 가중치(합계 1.0)로 배분, <b>천 원 단위 반올림</b>. 가중치는 정답이 아닌 초기 추천값입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 흐름 + 로드맵 -->
+  <section>
+    <div class="shead">
+      <span class="tag a">기</span><span class="tag c">과</span>
+      <h2>사용자 흐름과 개발 로드맵</h2>
+      <span class="note">사용자는 위에서 아래로 내려가며 한 달의 자산 흐름을 완성합니다</span>
+    </div>
+    <div class="seqwrap">
+      <div>
+        <p class="subhead">User Journey · 7 Steps</p>
+        <ol class="seq">
+          <li><b>지갑 사정 입력</b><span>월 예상 수입, 고정비, 저축 목표, 비상금 보호액 설정</span></li>
+          <li><b>예산 생성·수정</b><span>맞춤 재분배 실행 또는 카테고리별 예산 직접 수정</span></li>
+          <li><b>거래 유형 선택</b><span>수입·지출·저축 중 선택 후 세부 카테고리 지정</span></li>
+          <li><b>내역 등록</b><span>날짜·금액·메모를 검증한 뒤 원장에 저장</span></li>
+          <li><b>즉시 피드백</b><span>잔액·원형 그래프·예산 사용률·경고가 함께 갱신</span></li>
+          <li><b>반복 일정 반영</b><span>월 1회 고정 지출 자동 추가, 중복 여부 확인</span></li>
+          <li><b>월말 점검</b><span>최대 지출 항목과 초과 원인 확인 후 다음 달 예산 조정</span></li>
+        </ol>
+      </div>
+      <div>
+        <p class="subhead">Milestone Roadmap · 4 Stages</p>
+        <ol class="seq">
+          <li><b>구조와 입력</b><span>거래 스키마, 카테고리 트리, 예산 Map, 유효성 검증</span></li>
+          <li><b>집계와 시각화</b><span>합계·잔액, 원형 차트, 내역 표 연결</span></li>
+          <li><b>경고와 자동화</b><span>예산 임계치, 수입 목표, 반복 지출, 맞춤 예산</span></li>
+          <li><b>검증과 배포</b><span>반응형, 경계값, 빌드, 배포 파일, PDF 3종 검수</span></li>
+        </ol>
+        <p class="subhead" style="margin-top:20px">Data Persistence Roadmap</p>
+        <div class="flowline">브라우저 메모리 → CSV/JSON 내보내기 → 사용자별 D1/RDBMS → 월별 추이·자동 분류</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 차이 분석 -->
+  <section>
+    <div class="shead">
+      <span class="tag b">설</span><span class="tag" style="background:var(--ink-3)">웹</span>
+      <h2>문서 사양 vs 실제 구현 HTML 대조</h2>
+      <span class="note">
+        <span class="pill ok">구현</span>
+        <span class="pill part">부분·수정</span>
+        <span class="pill miss">미구현</span>
+        <span class="pill plus">문서 외 추가</span>
+      </span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:88px">상태</th>
+            <th style="width:170px">항목</th>
+            <th>문서 사양 (v1.0.4)</th>
+            <th>실제 HTML</th>
+            <th style="width:120px">조치</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill ok">구현</span></td>
+            <td>거래 입력·분류</td>
+            <td>유형·날짜·대분류-소분류·금액·메모 수집</td>
+            <td>라디오 + optgroup 셀렉트로 동일 구조 구현</td>
+            <td class="who">—</td>
+          </tr>
+          <tr>
+            <td><span class="pill ok">구현</span></td>
+            <td>원형 지출 그래프</td>
+            <td>지출 있는 카테고리만 표시, 인스턴스 destroy 후 재생성</td>
+            <td>Chart.js 도넛 + 빈 상태 “지출 없음” 조각까지 동일</td>
+            <td class="who">—</td>
+          </tr>
+          <tr>
+            <td><span class="pill ok">구현</span></td>
+            <td>수입 목표 달성</td>
+            <td>누적 수입이 목표 이상이면 달성 메시지</td>
+            <td><span class="mono">checkIncomeGoal()</span>로 구현</td>
+            <td class="who">—</td>
+          </tr>
+          <tr>
+            <td><span class="pill part">부분·수정</span></td>
+            <td>100% 경계값</td>
+            <td>100% <b>이상</b>은 초과 <span class="mono">(ratio &gt;= 1)</span></td>
+            <td><span class="mono">ratio &gt; 100</span> — 정확히 100%가 ‘주의’로 빠짐</td>
+            <td class="who"><b>P0 수정</b></td>
+          </tr>
+          <tr>
+            <td><span class="pill part">부분·수정</span></td>
+            <td>집계 방식</td>
+            <td>매번 원장 1회 순회로 파생 계산, 합계는 저장하지 않음</td>
+            <td><span class="mono">expenseTotals</span>를 누적 상태로 별도 보관 → 원장 수정·삭제 시 합계 어긋남</td>
+            <td class="who"><b>P0 수정</b></td>
+          </tr>
+          <tr>
+            <td><span class="pill part">부분·수정</span></td>
+            <td>안전한 DOM</td>
+            <td>사용자 메모는 textContent로 삽입</td>
+            <td>내역 표·캘린더 모두 <span class="mono">innerHTML +=</span> 사용 → 임의 HTML 실행 가능</td>
+            <td class="who"><b>P0 수정</b></td>
+          </tr>
+          <tr>
+            <td><span class="pill part">부분·수정</span></td>
+            <td>캘린더 유형 분류</td>
+            <td>수입·지출·저축 3분류</td>
+            <td>지출이 아니면 전부 수입으로 합산 → <b>저축·투자가 수입으로 표시</b></td>
+            <td class="who"><b>P0 수정</b></td>
+          </tr>
+          <tr>
+            <td><span class="pill part">부분·수정</span></td>
+            <td>예산 미설정 처리</td>
+            <td>한도 0·미정의는 ‘미설정’ 별도 상태로 반환</td>
+            <td>나눗셈 오류는 피하지만 0%(안전)으로 표시됨</td>
+            <td class="who">P1</td>
+          </tr>
+          <tr>
+            <td><span class="pill part">부분·수정</span></td>
+            <td>입력 검증</td>
+            <td>날짜 필수 + 유한 숫자 + 0보다 큰 금액</td>
+            <td>UI 필터로 음수는 막히나 <span class="mono">amount &lt;= 0</span> 명시 검사 없음</td>
+            <td class="who">P1</td>
+          </tr>
+          <tr>
+            <td><span class="pill miss">미구현</span></td>
+            <td>자산 흐름 요약 카드</td>
+            <td>이번 달 수입·지출·저축·<b>현재 잔액</b>을 최상단에 표시</td>
+            <td>잔액 계산 자체가 없음 — 기획안 P0 요구사항</td>
+            <td class="who"><b>P0 추가</b></td>
+          </tr>
+          <tr>
+            <td><span class="pill miss">미구현</span></td>
+            <td>반복 일정 자동화</td>
+            <td>월세·통신비·OTT를 월별 Key로 중복 없이 자동 추가</td>
+            <td><span class="mono">recurringId</span> 필드·템플릿 모두 없음</td>
+            <td class="who">P1</td>
+          </tr>
+          <tr>
+            <td><span class="pill miss">미구현</span></td>
+            <td>지갑 프로필 맞춤 예산</td>
+            <td>월수입·고정비·저축목표·비상금 → 가중치 재분배</td>
+            <td>예산은 카테고리별 수동 입력만 가능</td>
+            <td class="who">P1</td>
+          </tr>
+          <tr>
+            <td><span class="pill miss">미구현</span></td>
+            <td>반응형 레이아웃</td>
+            <td>900px·620px 구간에서 2열 → 1열, 표 가로 스크롤</td>
+            <td>미디어 쿼리 없음. 모바일에서 2열 폼·검색바 4열 고정</td>
+            <td class="who">P1</td>
+          </tr>
+          <tr>
+            <td><span class="pill miss">미구현</span></td>
+            <td>접근성 · 상태 메시지</td>
+            <td>aria-live 영역으로 안전·주의·초과 안내</td>
+            <td>등록·저장 확인에 <span class="mono">alert()</span> 사용, aria 속성 없음</td>
+            <td class="who">P2</td>
+          </tr>
+          <tr>
+            <td><span class="pill miss">미구현</span></td>
+            <td>거래 id 필드</td>
+            <td>스키마에 <span class="mono">id</span> 포함(수정·삭제 대비)</td>
+            <td>id 없음 → 개별 내역 수정·삭제 기능 확장 불가</td>
+            <td class="who">P2</td>
+          </tr>
+          <tr>
+            <td><span class="pill plus">추가</span></td>
+            <td>월별 캘린더 뷰</td>
+            <td>문서에 없음</td>
+            <td>일자별 수입/지출 합계, 100만원 이상 강조, 억·만원 축약 표기</td>
+            <td class="who">문서 반영</td>
+          </tr>
+          <tr>
+            <td><span class="pill plus">추가</span></td>
+            <td>검색 · 페이지네이션</td>
+            <td>문서에 없음</td>
+            <td>기간·키워드 필터, 10/20/50개씩 보기, 건수·합계 배지</td>
+            <td class="who">문서 반영</td>
+          </tr>
+          <tr>
+            <td><span class="pill plus">추가</span></td>
+            <td>다크모드 · 탭 분리</td>
+            <td>문서에 없음</td>
+            <td>CSS 변수 테마 + localStorage 저장, 전체/수입/지출/저축 탭 분리 조회</td>
+            <td class="who">문서 반영</td>
+          </tr>
+          <tr>
+            <td><span class="pill miss">미구현</span></td>
+            <td>원장 영구 저장</td>
+            <td>P2 · 후속 버전에서 DB 저장</td>
+            <td>테마는 localStorage에 저장하지만 <b>거래 원장은 새로고침 시 전부 소실</b></td>
+            <td class="who">P2 · 우선 검토</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. QA + 우선순위 -->
+  <section>
+    <div class="shead">
+      <span class="tag c">과</span>
+      <h2>QA 경계값 매트릭스와 완료 기준</h2>
+      <span class="note">테스트 결과는 성공 여부뿐 아니라 재현 입력과 예상 결과를 함께 남깁니다</span>
+    </div>
+    <div class="seqwrap even">
+      <div class="tablewrap">
+        <p class="subhead">QA Matrix</p>
+        <table>
+          <thead><tr><th style="width:80px">영역</th><th>테스트 입력</th><th>예상 결과</th></tr></thead>
+          <tbody>
+            <tr><td>입력</td><td class="mono">공백 · 문자 · 0 · 음수</td><td>원장 미변경 + 오류 메시지</td></tr>
+            <tr><td>예산</td><td class="mono">79 / 80 / 99 / 100 %</td><td>안전 / 주의 / 주의 / <b>초과</b></td></tr>
+            <tr><td>예산 없음</td><td class="mono">한도 0원 또는 미정의</td><td>나눗셈 오류 없이 설정 안내</td></tr>
+            <tr><td>반복 일정</td><td class="mono">같은 달 버튼 2회 실행</td><td>첫 회만 추가, 두 번째 0건</td></tr>
+            <tr><td>맞춤 예산</td><td class="mono">수입 &lt; 보호 자금</td><td>가용 금액 0원</td></tr>
+            <tr><td>집계</td><td class="mono">수입·지출·저축 혼합</td><td>잔액 공식과 화면 값 일치</td></tr>
+            <tr><td>차트</td><td class="mono">지출 0건</td><td>빈 상태 조각 표시</td></tr>
+            <tr><td>모바일</td><td class="mono">폭 620px 이하</td><td>1열 폼, 가로 스크롤 표</td></tr>
+            <tr><td>PDF</td><td class="mono">전 페이지 PNG 렌더</td><td>잘림·겹침·글자 깨짐 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tablewrap">
+        <p class="subhead">Acceptance Criteria</p>
+        <table>
+          <thead><tr><th style="width:52px">우선</th><th>요구사항</th><th>완료 기준</th></tr></thead>
+          <tbody>
+            <tr><td class="prio">P0</td><td>입력·유효성 검증</td><td>0 이하·문자 금액·날짜 누락이 저장되지 않는다</td></tr>
+            <tr><td class="prio">P0</td><td>요약·집계</td><td>원장 합계와 수입·지출·저축·잔액 카드가 일치한다</td></tr>
+            <tr><td class="prio">P0</td><td>예산 경고</td><td>79·80·99·100% 경계에서 상태가 정확히 바뀐다</td></tr>
+            <tr><td class="prio">P1</td><td>반복 일정</td><td>같은 월에 같은 항목이 중복 등록되지 않는다</td></tr>
+            <tr><td class="prio">P1</td><td>맞춤 예산</td><td>보호 자금 제외 금액만 재분배, 음수는 0원 처리</td></tr>
+            <tr><td class="prio">P1</td><td>반응형 화면</td><td>모바일에서도 입력·차트·표를 사용할 수 있다</td></tr>
+            <tr><td class="prio">P2</td><td>영구 저장</td><td>사용자별 월간 원장을 데이터베이스에 저장한다</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 결정 사항 -->
+  <section>
+    <div class="shead">
+      <h2>다음 회의에서 결정할 항목</h2>
+      <span class="note">이 시트의 목적은 남은 의사결정을 명확히 하고 다음 개발 범위를 고정하는 것입니다</span>
+    </div>
+    <div class="grid3">
+      <div>
+        <p class="subhead">규칙 확정</p>
+        <ul class="bare">
+          <li><b>잔액 정의</b> — 저축·투자를 사용 가능 잔액에서 빼는 규칙을 유지할지</li>
+          <li><b>경계값</b> — 80% / 100% 임계치와 부등호 방향(<span class="mono">&gt;=</span>) 확정</li>
+          <li><b>예산 가중치</b> — 생활 카테고리 초기 추천값과 사용자 수정 허용 범위</li>
+        </ul>
+      </div>
+      <div>
+        <p class="subhead">구현 방향</p>
+        <ul class="bare">
+          <li><b>집계 리팩터링</b> — 누적 상태를 버리고 <span class="mono">getTotals()</span> 파생 계산으로 전환할 시점</li>
+          <li><b>추가 기능 정식화</b> — 캘린더·검색·다크모드를 v1.0.5 사양서에 편입할지</li>
+          <li><b>반복 일정 편집</b> — 종료일·격월 주기까지 Template 스키마를 확장할지</li>
+        </ul>
+      </div>
+      <div>
+        <p class="subhead">운영 · 데이터</p>
+        <ul class="bare">
+          <li><b>영구 저장 시점</b> — localStorage 임시 저장을 먼저 넣을지, D1/RDBMS까지 기다릴지</li>
+          <li><b>데이터 보존 기간</b>과 사용자별 분리 정책</li>
+          <li><b>공개 범위</b> — 비공개 / 팀 공유 / 공개 중 배포 상태 결정</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>WISE WALLET · 개인 가계부 및 예산 경고 알리미 · v1.0.4</span>
+    <span>총정리 기획안 9P + 코드 구상·설계서 10P + 개발 과정 문서 9P → 1 SHEET</span>
+    <span>TEAM REVIEW DOCUMENT · 2026.08</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
